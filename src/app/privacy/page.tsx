@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 export const metadata: Metadata = {
   title: 'Privacy Policy',
   description:
-    'How AnnoyingKids collects, uses and protects your data — orders, Stripe payments, cookies, analytics and your rights. We never sell your personal information.',
+    'How AnnoyingKids collects, uses and protects your data: orders, Stripe payments, cookies, analytics and your rights. We never sell your personal information.',
   alternates: { canonical: 'https://annoyingkids.com/privacy' },
 };
 
@@ -16,7 +16,7 @@ export default function PrivacyPage() {
             Privacy <span className="text-neon-pink">Policy</span>
           </h1>
           <p className="font-space text-gray-500 mt-4 text-sm">
-            Last updated: March 2026
+            Last updated: December 2026
           </p>
         </div>
 
@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           {[
             {
               title: 'Information We Collect',
-              body: `When you place an order, we collect your name, email address, shipping address, and payment information. Payment details are handled securely by Stripe and are never stored on our servers. We also collect standard web analytics data (page views, traffic sources) via Google Analytics to improve the site. If you write to us through our contact form, we collect the first name, email address, optional order number and message you send, and use them only to reply to you. Ideas sent through the Chaos Lab include only the idea and an optional made-up nickname and age. Wall of Chaos photos are accepted only from a parent or legal guardian, and include their email address, the child's first name or nickname, an optional age, the photo and a caption.`,
+              body: `When you place an order, we collect your name, email address, shipping address, and payment information. Payment details are handled securely by Stripe and are never stored on our servers. We also collect standard web analytics data (page views, traffic sources) via Google Analytics to improve the site. If you write to us through our contact form, we collect the first name, email address, optional order number and message you send, and use them only to reply to you. Ideas sent through the Chaos Lab include only the idea and an optional made-up nickname and age. Wall of Chaos entries are accepted only from a parent or legal guardian: our form collects their email address, the child's first name or nickname, an optional age and a caption, and the parent then emails us the photo.`,
             },
             {
               title: 'How We Use Your Information',
@@ -36,7 +36,7 @@ export default function PrivacyPage() {
             },
             {
               title: 'Data Security',
-              body: `All data transmission on annoyingkids.com is encrypted via HTTPS. Payment processing is handled by Stripe, which is PCI-DSS Level 1 compliant — the highest level of payment security available.`,
+              body: `All data transmission on annoyingkids.com is encrypted via HTTPS. Payment processing is handled by Stripe, which is PCI-DSS Level 1 compliant, the highest level of payment security available.`,
             },
             {
               title: 'Your Rights',

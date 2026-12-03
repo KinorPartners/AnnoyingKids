@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { FORMSUBMIT_ACTION } from '@/lib/formsubmit';
+import { FORMSUBMIT_ACTION, FORMSUBMIT_AJAX } from '@/lib/formsubmit';
 
 interface WallEntry {
   id: number;
@@ -22,11 +22,41 @@ const MOCK_WALL: WallEntry[] = [
   { id: 6, name: 'Zara B.', age: 13, caption: "My whole squad ordered stickers. We're basically a gang now 😈", emoji: '👧', color: '#ff6b35' },
 ];
 
+// FormSubmit drops or 500s on multipart posts for this alias, so the form sends
+// only the text details and the parent emails the photo in a second step.
+const PHOTO_EMAIL = 'hello@annoyingkids.com';
+const CONSENT_VALUE =
+  'Yes - submitter confirmed parent or legal guardian, 18+, and consents to posting';
+
+interface SentEntry {
+  name: string;
+  age: string;
+  caption: string;
+}
+
+function photoMailto(entry: SentEntry | null): string {
+  const name = entry?.name || '';
+  const subject = name ? `Wall of Chaos photo: ${name}` : 'Wall of Chaos photo';
+  const lines = [
+    'Hi AnnoyingKids,',
+    '',
+    'Here is my photo for the Wall of Chaos (attached).',
+    '',
+    `Child's first name: ${name}`,
+    `Age: ${entry?.age || ''}`,
+    `Caption: ${entry?.caption || ''}`,
+    '',
+    "I am the parent or legal guardian of the child in this photo, I am 18 or older, and I agree to it being posted on annoyingkids.com with the first name, age and caption above.",
+  ];
+  return `mailto:${PHOTO_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+}
+
 const inputClass =
   'w-full bg-dark-surface border border-dark-border rounded-lg px-4 py-3 font-space text-white placeholder-gray-600 focus:outline-none focus:border-neon-pink/50 focus:shadow-[0_0_10px_rgba(255,45,120,0.2)] transition-all';
 
 export default function WallOfChaosPage() {
   const [submitted, setSubmitted] = useState(false);
+  const [sent, setSent] = useState<SentEntry | null>(null);
   const [votes, setVotes] = useState<Record<number, number>>({});
   const [userVotes, setUserVotes] = useState<Set<number>>(new Set());
 
@@ -52,17 +82,33 @@ export default function WallOfChaosPage() {
       localStorage.setItem('ak_user_votes', JSON.stringify(Array.from(newUserVotes)));
     } catch {}
   };
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-  const [photoName, setPhotoName] = useState<string>('');
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) { setPhotoPreview(null); setPhotoName(''); return; }
-    setPhotoName(file.name);
-    const reader = new FileReader();
-    reader.onload = () => setPhotoPreview(reader.result as string);
-    reader.readAsDataURL(file);
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const data = new FormData(e.currentTarget);
+    const entry: SentEntry = {
+      name: String(data.get('child_first_name') || '').trim(),
+      age: String(data.get('age') || '').trim(),
+      caption: String(data.get('caption') || '').trim(),
+    };
+    // Bots fill the hidden _honey field; skip the send but show the same screen.
+    if (!data.get('_honey')) {
+      fetch(FORMSUBMIT_AJAX, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          _subject: `Wall of Chaos Submission (parent): ${entry.name}`,
+          _template: 'table',
+          email: String(data.get('email') || '').trim(),
+          child_first_name: entry.name,
+          age: entry.age,
+          caption: entry.caption,
+          parent_consent: CONSENT_VALUE,
+          photo: `Parent will email it to ${PHOTO_EMAIL}`,
+        }),
+      }).catch(() => {});
+    }
+    setSent(entry);
+    setSubmitted(true);
   };
 
   return (
@@ -100,13 +146,27 @@ export default function WallOfChaosPage() {
             <div className="text-center py-8">
               <div className="text-6xl mb-4">📸</div>
               <p className="font-bungee text-xl text-neon-green mb-3">
-                GOT IT, THANKS!
+                STEP 2: EMAIL US THE PHOTO
               </p>
               <p className="font-space text-gray-400 leading-relaxed">
-                We review every photo before anything goes on the wall.
+                Got your details, thanks! Now email the photo to{' '}
+                <span className="text-white">{PHOTO_EMAIL}</span> from the email address you just entered, so we
+                can match it to your form. We review every photo before anything goes on the wall.
+              </p>
+              <a
+                href={photoMailto(sent)}
+                className="inline-block mt-6 px-8 py-4 bg-neon-pink text-white font-bungee text-lg uppercase rounded-lg
+                  shadow-[0_0_20px_rgba(255,45,120,0.4)] hover:shadow-[0_0_30px_rgba(255,45,120,0.7)]
+                  hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+              >
+                EMAIL THE PHOTO 📧
+              </a>
+              <p className="font-space text-gray-600 text-xs mt-3">
+                Button not opening your email? Send it to {PHOTO_EMAIL} with the subject
+                &ldquo;Wall of Chaos photo{sent?.name ? `: ${sent.name}` : ''}&rdquo;.
               </p>
               <button
-                onClick={() => setSubmitted(false)}
+                onClick={() => { setSubmitted(false); setSent(null); }}
                 className="mt-6 px-6 py-2 border border-neon-pink/50 text-neon-pink font-space text-sm rounded-lg hover:bg-neon-pink/10 transition-all"
               >
                 Submit another entry
@@ -116,7 +176,7 @@ export default function WallOfChaosPage() {
             <form
               action={FORMSUBMIT_ACTION}
               method="POST"
-              encType="multipart/form-data"
+              onSubmit={handleSubmit}
               className="space-y-5"
             >
               <input type="hidden" name="_subject" value="Wall of Chaos Submission (parent)" />
@@ -131,7 +191,7 @@ export default function WallOfChaosPage() {
                 </label>
                 <input
                   type="email"
-                  name="parent_email"
+                  name="email"
                   required
                   placeholder="you@email.com"
                   className={inputClass}
@@ -175,51 +235,6 @@ export default function WallOfChaosPage() {
 
               <div>
                 <label className="block font-bungee text-sm text-gray-400 mb-2">
-                  PHOTO <span className="text-neon-pink">*</span>
-                </label>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  name="photo"
-                  accept="image/*"
-                  required
-                  className="sr-only"
-                  id="photo-upload"
-                  onChange={handlePhotoChange}
-                />
-                {photoPreview ? (
-                  <div className="relative rounded-xl overflow-hidden border-2 border-neon-pink/50">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={photoPreview}
-                      alt="Your photo preview"
-                      className="w-full max-h-64 object-cover"
-                    />
-                    <div className="absolute bottom-0 left-0 right-0 bg-black/60 px-3 py-2 flex items-center justify-between">
-                      <span className="font-space text-white text-xs truncate">{photoName}</span>
-                      <button
-                        type="button"
-                        onClick={() => { setPhotoPreview(null); setPhotoName(''); if (fileInputRef.current) fileInputRef.current.value = ''; }}
-                        className="text-neon-pink font-bungee text-xs hover:text-white transition-colors ml-2 flex-shrink-0"
-                      >
-                        ✕ Remove
-                      </button>
-                    </div>
-                  </div>
-                ) : (
-                  <label
-                    htmlFor="photo-upload"
-                    className="cursor-pointer flex flex-col items-center gap-3 w-full bg-dark-surface border-2 border-dashed border-dark-border rounded-xl px-4 py-8 hover:border-neon-pink/50 hover:bg-neon-pink/5 transition-all"
-                  >
-                    <span className="text-4xl">📷</span>
-                    <span className="font-bungee text-gray-400 text-sm">Click to upload a photo</span>
-                    <span className="font-space text-gray-600 text-xs">JPG, PNG, GIF up to 10MB</span>
-                  </label>
-                )}
-              </div>
-
-              <div>
-                <label className="block font-bungee text-sm text-gray-400 mb-2">
                   CAPTION <span className="text-neon-pink">*</span>
                 </label>
                 <input
@@ -231,17 +246,27 @@ export default function WallOfChaosPage() {
                 />
               </div>
 
+              <div className="flex items-center gap-4 w-full bg-dark-surface border-2 border-dashed border-dark-border rounded-xl px-4 py-5">
+                <span className="text-4xl">📷</span>
+                <div>
+                  <p className="font-bungee text-gray-400 text-sm">THE PHOTO COMES NEXT</p>
+                  <p className="font-space text-gray-600 text-xs mt-1">
+                    After you press the button, we&apos;ll show you where to email it. JPG or PNG works best.
+                  </p>
+                </div>
+              </div>
+
               <label className="flex items-start gap-3 cursor-pointer">
                 <input
                   type="checkbox"
                   name="parent_consent"
-                  value="Yes - submitter confirmed parent or legal guardian, 18+, and consents to posting"
+                  value={CONSENT_VALUE}
                   required
                   className="mt-1 h-4 w-4 flex-shrink-0 accent-[#ff2d78]"
                 />
                 <span className="font-space text-gray-400 text-sm leading-relaxed">
-                  I am the parent or legal guardian of the child in this photo and I am 18 or older. I give AnnoyingKids
-                  permission to post this photo with my child&apos;s first name, age and caption on annoyingkids.com,
+                  I am the parent or legal guardian of the child in the photo I will send and I am 18 or older. I give AnnoyingKids
+                  permission to post that photo with my child&apos;s first name, age and caption on annoyingkids.com,
                   and I can ask for it to be removed at any time (see our{' '}
                   <Link href="/privacy" className="text-neon-blue underline">Privacy Policy</Link>).{' '}
                   <span className="text-neon-pink">*</span>
