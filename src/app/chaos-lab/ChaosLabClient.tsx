@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { FORMSUBMIT_ACTION, FORMSUBMIT_AJAX } from '@/lib/formsubmit';
 
 interface IdeaCard {
   id: number;
@@ -82,8 +83,25 @@ export default function ChaosLabPage() {
 
     const title = (data.get('idea_title') as string) || 'Untitled Idea';
     const desc = (data.get('description') as string) || '';
-    const by = (data.get('handle') as string) || 'Anonymous';
+    const by = (data.get('nickname') as string) || 'Anonymous';
     const age = parseInt(data.get('age') as string) || 0;
+
+    // Send the idea to the inbox for review. The page used to stop here, so
+    // nothing ever left the browser. Bots fill the hidden _honey field.
+    if (!data.get('_honey')) {
+      fetch(FORMSUBMIT_AJAX, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          _subject: 'New Chaos Lab Idea',
+          _template: 'table',
+          idea_title: title,
+          description: desc,
+          nickname: by === 'Anonymous' ? '' : by,
+          age: age || '',
+        }),
+      }).catch(() => {});
+    }
 
     const newIdea: IdeaCard = {
       id: nextId++,
@@ -162,7 +180,7 @@ export default function ChaosLabPage() {
             </div>
           ) : (
             <form
-              action="https://formsubmit.co/hello@annoyingkids.com"
+              action={FORMSUBMIT_ACTION}
               method="POST"
               onSubmit={handleSubmit}
               className="space-y-5"
@@ -170,6 +188,7 @@ export default function ChaosLabPage() {
               <input type="hidden" name="_subject" value="New Chaos Lab Idea" />
               <input type="hidden" name="_captcha" value="false" />
               <input type="hidden" name="_next" value="https://annoyingkids.com/chaos-lab" />
+              <input type="text" name="_honey" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
 
               <div>
                 <label className="block font-bungee text-sm text-gray-400 mb-2">
@@ -195,24 +214,30 @@ export default function ChaosLabPage() {
                   placeholder="Describe your chaotic vision. The weirder the better."
                   className="w-full bg-dark-surface border border-dark-border rounded-lg px-4 py-3 font-space text-white placeholder-gray-600 focus:outline-none focus:border-neon-pink/50 focus:shadow-[0_0_10px_rgba(255,45,120,0.2)] transition-all resize-none"
                 />
+                <p className="font-space text-gray-600 text-xs mt-1">
+                  Just the idea, please. No names, addresses, schools, phone numbers or photos.
+                </p>
               </div>
 
               <div>
                 <label className="block font-bungee text-sm text-gray-400 mb-2">
-                  YOUR NAME / HANDLE <span className="text-neon-pink">*</span>
+                  NICKNAME <span className="text-gray-600 font-space text-xs normal-case">(optional)</span>
                 </label>
                 <input
                   type="text"
-                  name="handle"
-                  required
+                  name="nickname"
+                  maxLength={24}
                   placeholder="e.g. ChaosKid_99"
                   className="w-full bg-dark-surface border border-dark-border rounded-lg px-4 py-3 font-space text-white placeholder-gray-600 focus:outline-none focus:border-neon-pink/50 focus:shadow-[0_0_10px_rgba(255,45,120,0.2)] transition-all"
                 />
+                <p className="font-space text-gray-600 text-xs mt-1">
+                  Made-up nicknames only. Not your real full name or a social media @handle.
+                </p>
               </div>
 
               <div>
                 <label className="block font-bungee text-sm text-gray-400 mb-2">
-                  AGE <span className="text-gray-600 font-space text-xs normal-case">(optional, 6–16)</span>
+                  AGE <span className="text-gray-600 font-space text-xs normal-case">(optional, 6-16)</span>
                 </label>
                 <input
                   type="number"

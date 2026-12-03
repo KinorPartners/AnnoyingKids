@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { FORMSUBMIT_ACTION } from '@/lib/formsubmit';
 
 export const metadata: Metadata = {
   title: 'Contact AnnoyingKids — We Actually Respond',
@@ -59,9 +60,12 @@ export default function ContactPage() {
         </div>
 
         <div className="bg-dark-card border border-dark-border rounded-2xl p-8">
-          <h2 className="font-bungee text-white text-xl mb-6">Send a Message</h2>
+          <h2 className="font-bungee text-white text-xl mb-2">Send a Message</h2>
+          <p className="font-space text-gray-500 text-sm mb-6">
+            Under 13? Please ask a parent or guardian to send this for you.
+          </p>
           <form
-            action="https://formsubmit.co/hello@annoyingkids.com"
+            action={FORMSUBMIT_ACTION}
             method="POST"
             className="space-y-5"
           >
@@ -71,13 +75,13 @@ export default function ContactPage() {
 
             <div>
               <label className="font-bungee text-gray-400 text-xs uppercase tracking-wider block mb-2">
-                Name
+                First Name
               </label>
               <input
                 type="text"
-                name="name"
+                name="first_name"
                 required
-                placeholder="Your name"
+                placeholder="Your first name"
                 className="w-full bg-dark-surface border border-dark-border rounded-lg px-4 py-3
                   font-space text-sm text-white placeholder-gray-600
                   focus:outline-none focus:border-neon-pink/50 transition-all duration-300"

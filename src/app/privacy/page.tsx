@@ -24,7 +24,7 @@ export default function PrivacyPage() {
           {[
             {
               title: 'Information We Collect',
-              body: `When you place an order, we collect your name, email address, shipping address, and payment information. Payment details are handled securely by Stripe and are never stored on our servers. We also collect standard web analytics data (page views, traffic sources) via Google Analytics to improve the site.`,
+              body: `When you place an order, we collect your name, email address, shipping address, and payment information. Payment details are handled securely by Stripe and are never stored on our servers. We also collect standard web analytics data (page views, traffic sources) via Google Analytics to improve the site. If you write to us through our contact form, we collect the first name, email address, optional order number and message you send, and use them only to reply to you. Ideas sent through the Chaos Lab include only the idea and an optional made-up nickname and age. Wall of Chaos photos are accepted only from a parent or legal guardian, and include their email address, the child's first name or nickname, an optional age, the photo and a caption.`,
             },
             {
               title: 'How We Use Your Information',
@@ -44,11 +44,11 @@ export default function PrivacyPage() {
             },
             {
               title: 'Third-Party Services',
-              body: `Our site integrates with Stripe (payments), Printify (print fulfillment), and Google Analytics (site analytics). Each of these services has their own privacy policy governing how they use data passed to them.`,
+              body: `Our site integrates with Stripe (payments), Printify (print fulfillment), Google Analytics (site analytics), and FormSubmit (delivers messages sent through our website forms to our inbox). Each of these services has their own privacy policy governing how they use data passed to them.`,
             },
             {
               title: "Children's Privacy (COPPA)",
-              body: `AnnoyingKids sells merch designed for children aged 6–16, but our website and checkout process are intended for use by parents and guardians. We do not knowingly collect personal information directly from children under the age of 13. All purchases require a valid email address and are completed by adults. If you believe a child under 13 has submitted personal information to us without parental consent, please contact privacy@annoyingkids.com and we will delete it promptly.`,
+              body: `AnnoyingKids sells merch designed for children aged 6-16, but our website and checkout process are intended for use by parents and guardians. We do not knowingly collect personal information directly from children under the age of 13. All purchases require a valid email address and are completed by adults. If a child under 13 writes to us through our contact form anyway, we use their email address only to reply once, and then delete the message. Wall of Chaos photos must be sent by a parent or legal guardian aged 18 or older, who confirms consent when submitting. We post only the photo, the child's first name or nickname, age and caption, never a last name, school or location, and the parent's email address is never shown. A parent can have a photo removed at any time by emailing privacy@annoyingkids.com. If you believe a child under 13 has submitted personal information to us without parental consent, please contact privacy@annoyingkids.com and we will delete it promptly.`,
             },
             {
               title: 'Contact',
