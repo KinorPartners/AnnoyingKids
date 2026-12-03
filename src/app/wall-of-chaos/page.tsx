@@ -242,7 +242,8 @@ export default function WallOfChaosPage() {
                 <span className="font-space text-gray-400 text-sm leading-relaxed">
                   I am the parent or legal guardian of the child in this photo and I am 18 or older. I give AnnoyingKids
                   permission to post this photo with my child&apos;s first name, age and caption on annoyingkids.com,
-                  and I can ask for it to be removed at any time at privacy@annoyingkids.com.{' '}
+                  and I can ask for it to be removed at any time (see our{' '}
+                  <Link href="/privacy" className="text-neon-blue underline">Privacy Policy</Link>).{' '}
                   <span className="text-neon-pink">*</span>
                 </span>
               </label>
