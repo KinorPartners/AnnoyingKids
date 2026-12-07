@@ -82,3 +82,26 @@ export function articleMetaDescription(article: Article): string {
   }
   return clamp(text);
 }
+
+/**
+ * The <title> for a page, kept within the 70 characters Bing Webmaster Tools
+ * allows (longer titles are truncated or ignored in results). The site suffix
+ * " | AnnoyingKids" goes on only when it fits; a headline still too long is
+ * cut at its subtitle (" (", " — ", ": ") or, failing that, at a word.
+ */
+export const MAX_TITLE = 70;
+const SUFFIX = ' | AnnoyingKids';
+
+export function seoTitle(headline: string): { absolute: string } {
+  if ((headline + SUFFIX).length <= MAX_TITLE) return { absolute: headline + SUFFIX };
+  if (headline.length <= MAX_TITLE) return { absolute: headline };
+  // The brand is redundant in a title that has no room for the suffix.
+  const unbranded = headline.replace(/^AnnoyingKids\s+/, '');
+  if (unbranded.length <= MAX_TITLE) return { absolute: unbranded };
+  for (const sep of [' (', ' — ', ': ']) {
+    const i = headline.indexOf(sep);
+    if (i > 20 && i <= MAX_TITLE) return { absolute: headline.slice(0, i) };
+  }
+  const cut = headline.slice(0, MAX_TITLE + 1);
+  return { absolute: cut.slice(0, cut.lastIndexOf(' ')) };
+}

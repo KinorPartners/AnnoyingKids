@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { ARTICLES, getArticle } from '@/lib/blog';
-import { articleMetaDescription } from '@/lib/meta';
+import { articleMetaDescription, seoTitle } from '@/lib/meta';
 import type { Metadata } from 'next';
 
 export function generateStaticParams() {
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!article) return {};
   const description = articleMetaDescription(article);
   return {
-    title: article.title,
+    title: seoTitle(article.title),
     description,
     alternates: { canonical: `https://annoyingkids.com/blog/${article.slug}` },
     openGraph: {
