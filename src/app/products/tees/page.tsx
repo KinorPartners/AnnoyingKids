@@ -1,3 +1,4 @@
+import { seoTitle } from '@/lib/meta';
 export const dynamic = 'force-static';
 
 import type { Metadata } from 'next';
@@ -6,7 +7,7 @@ import ProductCard from '@/components/ProductCard';
 import { getProductsForBuild } from '@/lib/products';
 
 export const metadata: Metadata = {
-  title: 'Kids Graphic T-Shirts — Bold Tees for Young Troublemakers',
+  title: seoTitle('Kids Graphic T-Shirts — Bold Tees for Young Troublemakers'),
   description:
     'Shop AnnoyingKids graphic tees for kids 6-16. Bold, loud designs that turn heads and raise eyebrows. Print-on-demand, made when you order.',
   alternates: { canonical: 'https://annoyingkids.com/products/tees' },

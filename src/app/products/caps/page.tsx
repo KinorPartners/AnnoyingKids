@@ -1,3 +1,4 @@
+import { seoTitle } from '@/lib/meta';
 export const dynamic = 'force-static';
 
 import type { Metadata } from 'next';
@@ -6,7 +7,7 @@ import ProductCard from '@/components/ProductCard';
 import { getProductsForBuild } from '@/lib/products';
 
 export const metadata: Metadata = {
-  title: 'Kids Caps & Hats — Embroidered Caps for Young Troublemakers',
+  title: seoTitle('Kids Caps & Hats — Embroidered Caps for Young Troublemakers'),
   description:
     'Shop AnnoyingKids caps and hats for kids. Bold embroidered designs, adjustable one-size fit. Print-on-demand, made when you order.',
   alternates: { canonical: 'https://annoyingkids.com/products/caps' },

@@ -1,3 +1,4 @@
+import { seoTitle } from '@/lib/meta';
 export const dynamic = 'force-static';
 
 import type { Metadata } from 'next';
@@ -6,7 +7,7 @@ import ProductCard from '@/components/ProductCard';
 import { getProductsForBuild } from '@/lib/products';
 
 export const metadata: Metadata = {
-  title: 'Kids Mugs — Graphic Coffee Mugs & Drinkware for Young Troublemakers',
+  title: seoTitle('Kids Mugs — Graphic Coffee Mugs & Drinkware for Young Troublemakers'),
   description:
     'Shop AnnoyingKids mugs for kids and parents. Bold graphic designs in 11oz and 15oz. Microwave and dishwasher safe. Print-on-demand, made when you order.',
   alternates: { canonical: 'https://annoyingkids.com/products/mugs' },

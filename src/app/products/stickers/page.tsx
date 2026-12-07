@@ -1,3 +1,4 @@
+import { seoTitle } from '@/lib/meta';
 export const dynamic = 'force-static';
 
 import type { Metadata } from 'next';
@@ -6,7 +7,7 @@ import ProductCard from '@/components/ProductCard';
 import { getProductsForBuild } from '@/lib/products';
 
 export const metadata: Metadata = {
-  title: 'Kids Stickers — Waterproof Vinyl Stickers for Young Troublemakers',
+  title: seoTitle('Kids Stickers — Waterproof Vinyl Stickers for Young Troublemakers'),
   description:
     'Shop AnnoyingKids vinyl stickers for kids. Waterproof, scratch-resistant, available in 3×3, 4×4 and 6×6 inch. Stick chaos everywhere. Print-on-demand, made when you order.',
   alternates: { canonical: 'https://annoyingkids.com/products/stickers' },
