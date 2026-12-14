@@ -4,9 +4,9 @@ export const dynamic = 'force-static';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard';
-import { getProductsForBuild } from '@/lib/products';
+import { getProductsForBuild, isCategoryIndexable } from '@/lib/products';
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: seoTitle('Kids Caps & Hats — Embroidered Caps for Young Troublemakers'),
   description:
     'Shop AnnoyingKids caps and hats for kids. Bold embroidered designs, adjustable one-size fit. Print-on-demand, made when you order.',
@@ -21,6 +21,11 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image', images: ['https://annoyingkids.com/opengraph-image.png'] },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  if (await isCategoryIndexable('caps')) return baseMetadata;
+  return { ...baseMetadata, robots: { index: false, follow: true } };
+}
 
 const schema = {
   '@context': 'https://schema.org',
