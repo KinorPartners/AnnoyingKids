@@ -3,7 +3,7 @@ export const dynamic = 'force-static';
 import { MetadataRoute } from 'next';
 import { ARTICLES } from '@/lib/blog';
 import { CHARACTERS } from '@/lib/characters';
-import { getProductsForBuild } from '@/lib/products';
+import { getProductsForBuild, MIN_INDEXABLE_CATEGORY_PRODUCTS } from '@/lib/products';
 
 const BASE = 'https://annoyingkids.com';
 
@@ -54,5 +54,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticRoutes, ...productRoutes, ...blogRoutes, ...characterRoutes];
+  // Leave out category pages that are noindexed for being too thin.
+  const thinCategory = (url: string) => {
+    const m = url.match(/\/products\/(mugs|stickers|caps)$/);
+    return !!m && products.filter((p) => p.category === m[1]).length < MIN_INDEXABLE_CATEGORY_PRODUCTS;
+  };
+
+  return [...staticRoutes.filter((r) => !thinCategory(r.url)), ...productRoutes, ...blogRoutes, ...characterRoutes];
 }

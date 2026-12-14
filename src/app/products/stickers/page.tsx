@@ -4,9 +4,9 @@ export const dynamic = 'force-static';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import ProductCard from '@/components/ProductCard';
-import { getProductsForBuild } from '@/lib/products';
+import { getProductsForBuild, isCategoryIndexable } from '@/lib/products';
 
-export const metadata: Metadata = {
+const baseMetadata: Metadata = {
   title: seoTitle('Kids Stickers — Waterproof Vinyl Stickers for Young Troublemakers'),
   description:
     'Shop AnnoyingKids vinyl stickers for kids. Waterproof, scratch-resistant, available in 3×3, 4×4 and 6×6 inch. Stick chaos everywhere. Print-on-demand, made when you order.',
@@ -21,6 +21,11 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image', images: ['https://annoyingkids.com/opengraph-image.png'] },
 };
+
+export async function generateMetadata(): Promise<Metadata> {
+  if (await isCategoryIndexable('stickers')) return baseMetadata;
+  return { ...baseMetadata, robots: { index: false, follow: true } };
+}
 
 const schema = {
   '@context': 'https://schema.org',

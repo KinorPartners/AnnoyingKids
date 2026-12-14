@@ -266,3 +266,16 @@ export const CATEGORIES = [
   { value: 'stickers', label: 'Stickers' },
   { value: 'caps', label: 'Caps' },
 ];
+
+/**
+ * Category pages with only a product or two read as thin pages to Google
+ * ("Discovered/Crawled - currently not indexed"). Keep them out of the index
+ * and the sitemap until they have this many products; they become indexable
+ * again automatically on the next build once the category fills up.
+ */
+export const MIN_INDEXABLE_CATEGORY_PRODUCTS = 3;
+
+export async function isCategoryIndexable(category: string): Promise<boolean> {
+  const products = await getProductsForBuild();
+  return products.filter((p) => p.category === category).length >= MIN_INDEXABLE_CATEGORY_PRODUCTS;
+}

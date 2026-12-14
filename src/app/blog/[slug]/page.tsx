@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
-import { ARTICLES, getArticle } from '@/lib/blog';
+import { ARTICLES, getArticle, type Article } from '@/lib/blog';
 import { articleMetaDescription, seoTitle } from '@/lib/meta';
 import type { Metadata } from 'next';
 
@@ -35,6 +35,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images: ['https://annoyingkids.com/opengraph-image.png'],
     },
   };
+}
+
+/**
+ * A short list of genuinely related posts: same category first, then the
+ * newest of the rest. Listing every article on every post made all posts look
+ * near-identical to Google and diluted internal links ("Crawled - currently
+ * not indexed"); /blog still links to every article.
+ */
+const RELATED_COUNT = 5;
+function relatedArticles(article: Article): Article[] {
+  const others = ARTICLES.filter(a => a.slug !== article.slug);
+  const byNewest = (a: Article, b: Article) => b.date.localeCompare(a.date);
+  const sameCategory = others.filter(a => a.category === article.category).sort(byNewest);
+  const rest = others.filter(a => a.category !== article.category).sort(byNewest);
+  return [...sameCategory, ...rest].slice(0, RELATED_COUNT);
 }
 
 const CARD_COLORS = [
@@ -238,7 +253,7 @@ export default async function ArticlePage({ params }: Props) {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-24">
         <h2 className="font-bungee text-neon-blue text-xl mb-6">More chaos →</h2>
         <div className="flex flex-col gap-4">
-          {ARTICLES.filter(a => a.slug !== slug).map(a => (
+          {relatedArticles(article).map(a => (
             <Link
               key={a.slug}
               href={`/blog/${a.slug}`}
@@ -252,6 +267,12 @@ export default async function ArticlePage({ params }: Props) {
             </Link>
           ))}
         </div>
+        <Link
+          href="/blog"
+          className="inline-block mt-6 font-space text-sm text-neon-blue hover:text-neon-pink transition-colors"
+        >
+          Browse all articles →
+        </Link>
       </div>
     </div>
   );
